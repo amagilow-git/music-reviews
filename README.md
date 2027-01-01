@@ -4,15 +4,22 @@ A static music review blog built with [Astro](https://astro.build/).
 
 ## Features
 
-- **Typed review metadata** via Astro Content Collections (`artist`, `album`, `label`, `release_year`, `format`).
+- **Typed review metadata** via Astro Content Collections (`artist`, `album`, `label`, `release_year`, `format`, optional `author` and `section`).
+- **Editorial sections:** *Ever Fallen in Love (With a Record You Shouldn't've)*, *Law of Ruins*, and *The Creator Has a Master Plan* under `/sections/<slug>/`.
 - **Editorial review layout** with album cover art and a structured metadata card.
 - **Google AdSense placeholders** above and below each review body (`src/components/AdBanner.astro`).
 - **RSS feed & sitemap** built in via `@astrojs/rss` and `@astrojs/sitemap`.
 - **Self-hosted Atkinson typography** with zero external network requests.
 
-## Adding a New Review
+## Adding a New Post
 
-Create a Markdown file in `src/content/blog/` (for example, `src/content/blog/artist-album.md`):
+Copy one of the starter templates in `templates/` into `src/content/blog/` and rename it (for example, `src/content/blog/artist-album.md`):
+
+- `templates/ever-fallen-in-love.md` → **Ever Fallen in Love (With a Record You Shouldn't've)** (`section: 'dating-the-record'`)
+- `templates/law-of-ruins.md` → **Law of Ruins** (`section: 'revisit-or-missed-it'`)
+- `templates/the-creator-has-a-master-plan.md` → **The Creator Has a Master Plan** (`section: 'music-history'`)
+
+Example frontmatter:
 
 ```md
 ---
@@ -25,12 +32,19 @@ album: 'Album Title'
 label: 'Record Label'
 release_year: 2026
 format: 'LP (180g Gatefold)'
+author: 'Your Name'
+section: 'dating-the-record'
 ---
 
-Your review text here.
+Your post text here.
 ```
 
-All fields except `updatedDate` and `heroImage` are validated by `src/content.config.ts`.
+Valid `section` values:
+- `'dating-the-record'` — Ever Fallen in Love (With a Record You Shouldn't've)
+- `'revisit-or-missed-it'` — Law of Ruins
+- `'music-history'` — The Creator Has a Master Plan
+
+Only `title`, `description`, and `pubDate` are required—album metadata fields (`artist`, `album`, `label`, `release_year`, `format`) are optional so *The Creator Has a Master Plan* essays can cover a genre, label, or era without naming one single record.
 
 ## Enabling Google AdSense
 

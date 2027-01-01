@@ -5,12 +5,18 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { getSection, SECTIONS, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const [featured, ...recent] = posts;
+const featuredSection = featured ? getSection(featured.data.section) : undefined;
+
+const sectionCounts = SECTIONS.map((section) => ({
+	...section,
+	count: posts.filter((post) => post.data.section === section.slug).length,
+}));
 ---
 
 <!doctype html>
@@ -19,7 +25,7 @@ const [featured, ...recent] = posts;
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
 		<style>
 			.hero {
-				margin-bottom: 2.5rem;
+				margin-bottom: 2.25rem;
 				padding-bottom: 1.75rem;
 				border-bottom: 1px solid var(--border);
 			}
@@ -31,6 +37,57 @@ const [featured, ...recent] = posts;
 				margin: 0;
 				color: rgb(var(--gray));
 				font-size: 1.08rem;
+			}
+			.sections-strip {
+				margin-bottom: 2.75rem;
+			}
+			.sections-grid {
+				display: grid;
+				grid-template-columns: repeat(3, minmax(0, 1fr));
+				gap: 1.15rem;
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			.section-card a {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
+				padding: 1.25rem;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				text-decoration: none;
+				color: inherit;
+				transition: border-color 0.15s ease, transform 0.15s ease;
+			}
+			.section-card a:hover {
+				border-color: var(--accent);
+				transform: translateY(-2px);
+			}
+			.section-card-head {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				gap: 0.5rem;
+				margin-bottom: 0.45rem;
+			}
+			.section-card h3 {
+				font-size: 1.1rem;
+				margin: 0;
+				color: rgb(var(--black));
+			}
+			.section-count {
+				font-size: 0.78rem;
+				font-weight: 700;
+				color: var(--accent);
+				white-space: nowrap;
+			}
+			.section-card p {
+				margin: 0;
+				font-size: 0.88rem;
+				line-height: 1.5;
+				color: rgb(var(--gray));
 			}
 			.section-heading {
 				display: flex;
@@ -82,6 +139,18 @@ const [featured, ...recent] = posts;
 				margin-bottom: 0.75rem;
 				font-size: 0.85rem;
 				color: rgb(var(--gray));
+			}
+			.section-badge {
+				display: inline-block;
+				padding: 0.18rem 0.6rem;
+				border-radius: 999px;
+				background: #f3efe8;
+				border: 1px solid var(--border);
+				color: var(--accent);
+				font-size: 0.72rem;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
 			}
 			.featured-body h3 {
 				font-size: clamp(1.5rem, 2.8vw, 2rem);
@@ -167,6 +236,11 @@ const [featured, ...recent] = posts;
 				border-radius: 12px;
 				color: rgb(var(--gray));
 			}
+			@media (max-width: 780px) {
+				.sections-grid {
+					grid-template-columns: 1fr;
+				}
+			}
 			@media (max-width: 720px) {
 				.featured-card {
 					grid-template-columns: 1fr;
@@ -188,6 +262,27 @@ const [featured, ...recent] = posts;
 				<p>{SITE_DESCRIPTION}</p>
 			</section>
 
+			<section class="sections-strip" aria-labelledby="sections-heading">
+				<div class="section-heading">
+					<h2 id="sections-heading">Sections</h2>
+				</div>
+				<ul class="sections-grid">
+					{sectionCounts.map((section) => (
+						<li class="section-card">
+							<a href={`/sections/${section.slug}/`}>
+								<div class="section-card-head">
+									<h3>{section.label}</h3>
+									<span class="section-count">
+										{section.count} {section.count === 1 ? 'post' : 'posts'}
+									</span>
+								</div>
+								<p>{section.description}</p>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+
 			{featured ? (
 				<section aria-labelledby="latest-review-heading">
 					<div class="section-heading">
@@ -198,23 +293,32 @@ const [featured, ...recent] = posts;
 						{featured.data.heroImage && (
 							<Image
 								src={featured.data.heroImage}
-								alt={`${featured.data.artist} — ${featured.data.album} cover art`}
+								alt={
+									featured.data.artist && featured.data.album
+										? `${featured.data.artist} — ${featured.data.album} cover art`
+										: featured.data.title
+								}
 								width={560}
 								height={560}
 							/>
 						)}
 						<div class="featured-body">
 							<div class="featured-meta">
+								{featuredSection && (
+									<span class="section-badge">{featuredSection.label}</span>
+								)}
 								<span><FormattedDate date={featured.data.pubDate} /></span>
 							</div>
 							<h3>{featured.data.title}</h3>
 							<p>{featured.data.description}</p>
-							<div class="spec-strip">
-								<span><strong>Label:</strong> {featured.data.label}</span>
-								<span><strong>Year:</strong> {featured.data.release_year}</span>
-								<span><strong>Format:</strong> {featured.data.format}</span>
-							</div>
-							<span class="read-more">Read full review &rarr;</span>
+							{(featured.data.label || featured.data.release_year || featured.data.format) && (
+								<div class="spec-strip">
+									{featured.data.label && <span><strong>Label:</strong> {featured.data.label}</span>}
+									{featured.data.release_year && <span><strong>Year:</strong> {featured.data.release_year}</span>}
+									{featured.data.format && <span><strong>Format:</strong> {featured.data.format}</span>}
+								</div>
+							)}
+							<span class="read-more">Read more &rarr;</span>
 						</div>
 					</a>
 				</section>
@@ -228,27 +332,37 @@ const [featured, ...recent] = posts;
 						<h2 id="recent-reviews-heading">More Reviews</h2>
 					</div>
 					<ul class="review-grid">
-						{recent.map((post) => (
-							<li class="review-card">
-								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image
-											src={post.data.heroImage}
-											alt={`${post.data.artist} — ${post.data.album} cover art`}
-											width={400}
-											height={400}
-										/>
-									)}
-									<div class="card-top">
-										<span class="card-artist">{post.data.artist}</span>
-									</div>
-									<h3>{post.data.album}</h3>
-									<p class="card-meta">
-										{post.data.label} &middot; {post.data.release_year} &middot; {post.data.format}
-									</p>
-								</a>
-							</li>
-						))}
+						{recent.map((post) => {
+							const postSection = getSection(post.data.section);
+							const cardMeta = [postSection?.label, post.data.label, post.data.release_year, post.data.format]
+								.filter(Boolean)
+								.join(' · ');
+							return (
+								<li class="review-card">
+									<a href={`/blog/${post.id}/`}>
+										{post.data.heroImage && (
+											<Image
+												src={post.data.heroImage}
+												alt={
+													post.data.artist && post.data.album
+														? `${post.data.artist} — ${post.data.album} cover art`
+														: post.data.title
+												}
+												width={400}
+												height={400}
+											/>
+										)}
+										{post.data.artist && (
+											<div class="card-top">
+												<span class="card-artist">{post.data.artist}</span>
+											</div>
+										)}
+										<h3>{post.data.album ?? post.data.title}</h3>
+										{cardMeta && <p class="card-meta">{cardMeta}</p>}
+									</a>
+								</li>
+							);
+						})}
 					</ul>
 				</section>
 			)}

@@ -1,0 +1,211 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SECTIONS, SITE_TITLE } from '../../consts';
+
+export async function getStaticPaths() {
+	return SECTIONS.map((section) => ({
+		params: { section: section.slug },
+		props: { section },
+	}));
+}
+
+const { section } = Astro.props;
+const posts = (await getCollection('blog'))
+	.filter((post) => post.data.section === section.slug)
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`${section.label} | ${SITE_TITLE}`}
+			description={section.description}
+		/>
+		<style>
+			.page-header {
+				margin-bottom: 2rem;
+				padding-bottom: 1.25rem;
+				border-bottom: 1px solid var(--border);
+			}
+			.page-header p.desc {
+				max-width: 62ch;
+				margin: 0;
+				color: rgb(var(--gray));
+				font-size: 1.02rem;
+			}
+			.section-tabs {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				margin-bottom: 1.75rem;
+			}
+			.section-tab {
+				padding: 0.35rem 0.85rem;
+				font-size: 0.85rem;
+				font-weight: 700;
+				text-decoration: none;
+				border-radius: 999px;
+				border: 1px solid var(--border);
+				background: var(--surface);
+				color: rgb(var(--gray-dark));
+				transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+			}
+			.section-tab:hover {
+				border-color: var(--accent);
+				color: var(--accent);
+			}
+			.section-tab.active {
+				background: rgb(var(--black));
+				border-color: rgb(var(--black));
+				color: #faf8f5;
+			}
+			.reviews-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+				gap: 1.5rem;
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			.review-card a {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
+				padding: 1.15rem;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				text-decoration: none;
+				color: inherit;
+				box-shadow: 0 2px 8px rgba(23, 22, 20, 0.04);
+				transition: border-color 0.2s ease, transform 0.2s ease;
+			}
+			.review-card a:hover {
+				border-color: var(--accent);
+				transform: translateY(-2px);
+			}
+			.review-card :global(img) {
+				width: 100%;
+				height: auto;
+				aspect-ratio: 1 / 1;
+				object-fit: cover;
+				border-radius: 8px;
+				border: 1px solid var(--border);
+				margin-bottom: 0.9rem;
+			}
+			.artist {
+				font-size: 0.8rem;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: var(--accent);
+				margin-bottom: 0.3rem;
+			}
+			.review-card h2 {
+				font-size: 1.25rem;
+				margin: 0 0 0.45rem;
+			}
+			.excerpt {
+				font-size: 0.92rem;
+				color: rgb(var(--gray-dark));
+				margin: 0 0 1rem;
+				line-height: 1.5;
+				flex: 1;
+			}
+			.meta-line {
+				font-size: 0.82rem;
+				color: rgb(var(--gray));
+				padding-top: 0.7rem;
+				border-top: 1px solid var(--border);
+				display: flex;
+				flex-direction: column;
+				gap: 0.2rem;
+			}
+			.empty-state {
+				padding: 2rem;
+				background: var(--surface);
+				border: 1px dashed var(--border-strong);
+				border-radius: 12px;
+				color: rgb(var(--gray));
+			}
+			.empty-state p {
+				margin: 0;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<div class="page-header">
+				<p class="eyebrow">Section</p>
+				<h1>{section.label}</h1>
+				<p class="desc">{section.description}</p>
+			</div>
+
+			<nav class="section-tabs" aria-label="Browse sections">
+				<a href="/blog" class="section-tab">All</a>
+				{SECTIONS.map((item) => (
+					<a
+						href={`/sections/${item.slug}/`}
+						class:list={['section-tab', { active: item.slug === section.slug }]}
+					>
+						{item.label}
+					</a>
+				))}
+			</nav>
+
+			{posts.length > 0 ? (
+				<section aria-label={`${section.label} entries`}>
+					<ul class="reviews-grid">
+						{posts.map((post) => {
+							const releaseLine = [post.data.label, post.data.release_year].filter(Boolean).join(' · ');
+							return (
+								<li class="review-card">
+									<a href={`/blog/${post.id}/`}>
+										{post.data.heroImage && (
+											<Image
+												width={480}
+												height={480}
+												src={post.data.heroImage}
+												alt={
+													post.data.artist && post.data.album
+														? `${post.data.artist} — ${post.data.album} cover art`
+														: post.data.title
+												}
+											/>
+										)}
+										{post.data.artist && <span class="artist">{post.data.artist}</span>}
+										<h2>{post.data.album ?? post.data.title}</h2>
+										<p class="excerpt">{post.data.description}</p>
+										<div class="meta-line">
+											{releaseLine && <span>{releaseLine}</span>}
+											<span>
+												{post.data.format && <>{post.data.format} &middot; </>}
+												<FormattedDate date={post.data.pubDate} />
+											</span>
+										</div>
+									</a>
+								</li>
+							);
+						})}
+					</ul>
+				</section>
+			) : (
+				<div class="empty-state">
+					<p>
+						Nothing in <strong>{section.label}</strong> yet. Add
+						<code>section: '{section.slug}'</code> to the frontmatter of any post in
+						<code>src/content/blog/</code> to publish it here.
+					</p>
+				</div>
+			)}
+		</main>
+		<Footer />
+	</body>
+</html>

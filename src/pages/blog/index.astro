@@ -5,7 +5,7 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { getSection, SECTIONS, SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -25,6 +25,41 @@ const posts = (await getCollection('blog')).sort(
 			.page-header p {
 				margin: 0;
 				color: rgb(var(--gray));
+			}
+			.section-tabs {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem;
+				margin-bottom: 1.75rem;
+			}
+			.section-tab {
+				padding: 0.35rem 0.85rem;
+				font-size: 0.85rem;
+				font-weight: 700;
+				text-decoration: none;
+				border-radius: 999px;
+				border: 1px solid var(--border);
+				background: var(--surface);
+				color: rgb(var(--gray-dark));
+				transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+			}
+			.section-tab:hover {
+				border-color: var(--accent);
+				color: var(--accent);
+			}
+			.section-tab.active {
+				background: rgb(var(--black));
+				border-color: rgb(var(--black));
+				color: #faf8f5;
+			}
+			.section-tag {
+				display: inline-block;
+				font-size: 0.7rem;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: rgb(var(--gray));
+				margin-bottom: 0.25rem;
 			}
 			.reviews-grid {
 				display: grid;
@@ -101,34 +136,56 @@ const posts = (await getCollection('blog')).sort(
 		<main>
 			<div class="page-header">
 				<p class="eyebrow">Archive</p>
-				<h1>Record Reviews</h1>
-				<p>Full-length album notes and pressing details.</p>
+				<h1>All Posts</h1>
+				<p>Full-length album notes, recollections, and pressing details.</p>
 			</div>
+			<nav class="section-tabs" aria-label="Browse sections">
+				<a href="/blog" class="section-tab active">All</a>
+				{SECTIONS.map((section) => (
+					<a href={`/sections/${section.slug}/`} class="section-tab">
+						{section.label}
+					</a>
+				))}
+			</nav>
 			<section aria-label="Published record reviews">
 				<ul class="reviews-grid">
-					{posts.map((post) => (
-						<li class="review-card">
-							<a href={`/blog/${post.id}/`}>
-								{post.data.heroImage && (
-									<Image
-										width={480}
-										height={480}
-										src={post.data.heroImage}
-										alt={`${post.data.artist} — ${post.data.album} cover art`}
-									/>
-								)}
-								<div class="card-top">
-									<span class="artist">{post.data.artist}</span>
-								</div>
-								<h2>{post.data.album}</h2>
-								<p class="excerpt">{post.data.description}</p>
-								<div class="meta-line">
-									<span>{post.data.label} &middot; {post.data.release_year}</span>
-									<span>{post.data.format} &middot; <FormattedDate date={post.data.pubDate} /></span>
-								</div>
-							</a>
-						</li>
-					))}
+					{posts.map((post) => {
+						const postSection = getSection(post.data.section);
+						const releaseLine = [post.data.label, post.data.release_year].filter(Boolean).join(' · ');
+						return (
+							<li class="review-card">
+								<a href={`/blog/${post.id}/`}>
+									{post.data.heroImage && (
+										<Image
+											width={480}
+											height={480}
+											src={post.data.heroImage}
+											alt={
+												post.data.artist && post.data.album
+													? `${post.data.artist} — ${post.data.album} cover art`
+													: post.data.title
+											}
+										/>
+									)}
+									{postSection && <span class="section-tag">{postSection.label}</span>}
+									{post.data.artist && (
+										<div class="card-top">
+											<span class="artist">{post.data.artist}</span>
+										</div>
+									)}
+									<h2>{post.data.album ?? post.data.title}</h2>
+									<p class="excerpt">{post.data.description}</p>
+									<div class="meta-line">
+										{releaseLine && <span>{releaseLine}</span>}
+										<span>
+											{post.data.format && <>{post.data.format} &middot; </>}
+											<FormattedDate date={post.data.pubDate} />
+										</span>
+									</div>
+								</a>
+							</li>
+						);
+					})}
 				</ul>
 			</section>
 		</main>

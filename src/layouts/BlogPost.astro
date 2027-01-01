@@ -6,7 +6,7 @@ import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
-import { SITE_TITLE } from '../consts';
+import { DEFAULT_AUTHOR, getSection, SITE_TITLE } from '../consts';
 
 type Props = CollectionEntry<'blog'>['data'];
 
@@ -21,7 +21,15 @@ const {
 	label,
 	release_year,
 	format,
+	author,
+	section,
 } = Astro.props;
+
+const authorName = author ?? DEFAULT_AUTHOR;
+const postSection = getSection(section);
+const hasMetadata = Boolean(artist || album || label || release_year || format);
+const coverAlt = artist && album ? `${artist} — ${album} cover art` : title;
+const footerMeta = [label, release_year].filter(Boolean).join(' · ');
 ---
 
 <!doctype html>
@@ -128,6 +136,17 @@ const {
 				margin: 0 auto;
 				color: rgb(var(--gray-dark));
 			}
+			.review-author {
+				max-width: 68ch;
+				margin: 2rem auto 0;
+				padding-top: 1rem;
+				border-top: 1px solid var(--border);
+				font-size: 0.94rem;
+				color: rgb(var(--gray));
+			}
+			.review-author strong {
+				color: rgb(var(--black));
+			}
 			.review-footer {
 				margin-top: 2rem;
 				padding-top: 1.25rem;
@@ -168,7 +187,7 @@ const {
 						<figure class="cover-wrap">
 							<Image
 								src={heroImage}
-								alt={`${artist} — ${album} cover art`}
+								alt={coverAlt}
 								width={480}
 								height={480}
 							/>
@@ -176,7 +195,17 @@ const {
 					)}
 					<div class="header-details">
 						<div class="meta-date">
-							<span class="eyebrow" style="margin: 0;">Record Review</span>
+							{postSection ? (
+								<a
+									href={`/sections/${postSection.slug}/`}
+									class="eyebrow"
+									style="margin: 0; text-decoration: none;"
+								>
+									{postSection.label}
+								</a>
+							) : (
+								<span class="eyebrow" style="margin: 0;">Record Review</span>
+							)}
 							<span>&middot;</span>
 							<FormattedDate date={pubDate} />
 							{updatedDate && (
@@ -188,28 +217,40 @@ const {
 						<h1>{title}</h1>
 						<p class="deck">{description}</p>
 
-						<dl class="metadata-grid" aria-label="Album review details">
-							<div class="meta-item">
-								<dt>Artist</dt>
-								<dd>{artist}</dd>
-							</div>
-							<div class="meta-item">
-								<dt>Album</dt>
-								<dd>{album}</dd>
-							</div>
-							<div class="meta-item">
-								<dt>Label</dt>
-								<dd>{label}</dd>
-							</div>
-							<div class="meta-item">
-								<dt>Release Year</dt>
-								<dd>{release_year}</dd>
-							</div>
-							<div class="meta-item">
-								<dt>Format</dt>
-								<dd>{format}</dd>
-							</div>
-						</dl>
+						{hasMetadata && (
+							<dl class="metadata-grid" aria-label="Album review details">
+								{artist && (
+									<div class="meta-item">
+										<dt>Artist</dt>
+										<dd>{artist}</dd>
+									</div>
+								)}
+								{album && (
+									<div class="meta-item">
+										<dt>Album</dt>
+										<dd>{album}</dd>
+									</div>
+								)}
+								{label && (
+									<div class="meta-item">
+										<dt>Label</dt>
+										<dd>{label}</dd>
+									</div>
+								)}
+								{release_year && (
+									<div class="meta-item">
+										<dt>Release Year</dt>
+										<dd>{release_year}</dd>
+									</div>
+								)}
+								{format && (
+									<div class="meta-item">
+										<dt>Format</dt>
+										<dd>{format}</dd>
+									</div>
+								)}
+							</dl>
+						)}
 					</div>
 				</div>
 
@@ -219,11 +260,17 @@ const {
 					<slot />
 				</div>
 
+				<p class="review-author">
+					Written by <strong>{authorName}</strong>
+				</p>
+
 				<AdBanner position="bottom" />
 
 				<div class="review-footer">
-					<a href="/blog" class="back-link">&larr; Back to all reviews</a>
-					<span style="color: rgb(var(--gray)); font-size: 0.85rem;">{label} &middot; {release_year}</span>
+					<a href="/blog" class="back-link">&larr; Back to all posts</a>
+					{footerMeta && (
+						<span style="color: rgb(var(--gray)); font-size: 0.85rem;">{footerMeta}</span>
+					)}
 				</div>
 			</article>
 		</main>

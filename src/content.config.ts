@@ -5,7 +5,8 @@ import { z } from 'astro/zod';
 const blog = defineCollection({
 	// Load Markdown and MDX files in the `src/content/blog/` directory.
 	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
-	// Type-check music review frontmatter using a schema.
+	// Type-check post frontmatter using a schema.
+	// Album fields are optional so Music History essays don't require a single record.
 	schema: ({ image }) =>
 		z.object({
 			title: z.string(),
@@ -14,12 +15,16 @@ const blog = defineCollection({
 			pubDate: z.coerce.date(),
 			updatedDate: z.coerce.date().optional(),
 			heroImage: z.optional(image()),
-			// Music review metadata
-			artist: z.string(),
-			album: z.string(),
-			label: z.string(),
-			release_year: z.coerce.number().int(),
-			format: z.string(),
+			// Optional music review metadata
+			artist: z.string().optional(),
+			album: z.string().optional(),
+			label: z.string().optional(),
+			release_year: z.coerce.number().int().optional(),
+			format: z.string().optional(),
+			author: z.string().optional(),
+			section: z
+				.enum(['dating-the-record', 'revisit-or-missed-it', 'music-history'])
+				.optional(),
 		}),
 });
 
