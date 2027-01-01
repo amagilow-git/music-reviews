@@ -8,7 +8,6 @@ album: 'Night Harbor'
 label: 'Blue Harbor Recordings'
 release_year: 2026
 format: 'LP (180g Gatefold)'
-rating: 8.6
 ---
 
 Recorded over two foggy evenings in Tacoma with no click track and minimal baffling, *Night Harbor* feels less like a studio session than an overheard conversation after the ferry has stopped running. Tenor saxophonist Marlow Vance leads a remarkably patient quartet—Elena Sato on piano, Devon Brooks on upright bass, and Tomas Herrera on drums—that treats silence as a fourth melodic voice.

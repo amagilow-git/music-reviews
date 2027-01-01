@@ -4,8 +4,8 @@ A static music review blog built with [Astro](https://astro.build/).
 
 ## Features
 
-- **Typed review metadata** via Astro Content Collections (`artist`, `album`, `label`, `release_year`, `format`, `rating`).
-- **Editorial review layout** with album cover art, structured metadata card, and a 10-point visual score bar.
+- **Typed review metadata** via Astro Content Collections (`artist`, `album`, `label`, `release_year`, `format`).
+- **Editorial review layout** with album cover art and a structured metadata card.
 - **Google AdSense placeholders** above and below each review body (`src/components/AdBanner.astro`).
 - **RSS feed & sitemap** built in via `@astrojs/rss` and `@astrojs/sitemap`.
 - **Self-hosted Atkinson typography** with zero external network requests.
@@ -25,7 +25,6 @@ album: 'Album Title'
 label: 'Record Label'
 release_year: 2026
 format: 'LP (180g Gatefold)'
-rating: 8.6
 ---
 
 Your review text here.

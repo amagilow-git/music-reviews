@@ -20,7 +20,6 @@ const blog = defineCollection({
 			label: z.string(),
 			release_year: z.coerce.number().int(),
 			format: z.string(),
-			rating: z.coerce.number().min(0).max(10),
 		}),
 });
 

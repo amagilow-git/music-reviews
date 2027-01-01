@@ -10,9 +10,6 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
-
-const formatRating = (rating: number) =>
-	Number.isInteger(rating) ? `${rating}.0` : rating.toFixed(1);
 ---
 
 <!doctype html>
@@ -105,7 +102,7 @@ const formatRating = (rating: number) =>
 			<div class="page-header">
 				<p class="eyebrow">Archive</p>
 				<h1>Record Reviews</h1>
-				<p>Full-length album notes, pressing details, and ratings.</p>
+				<p>Full-length album notes and pressing details.</p>
 			</div>
 			<section aria-label="Published record reviews">
 				<ul class="reviews-grid">
@@ -122,9 +119,6 @@ const formatRating = (rating: number) =>
 								)}
 								<div class="card-top">
 									<span class="artist">{post.data.artist}</span>
-									<span class="rating-pill">
-										{formatRating(post.data.rating)} <span>/ 10</span>
-									</span>
 								</div>
 								<h2>{post.data.album}</h2>
 								<p class="excerpt">{post.data.description}</p>

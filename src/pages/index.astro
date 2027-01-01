@@ -11,9 +11,6 @@ const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 const [featured, ...recent] = posts;
-
-const formatRating = (rating: number) =>
-	Number.isInteger(rating) ? `${rating}.0` : rating.toFixed(1);
 ---
 
 <!doctype html>
@@ -208,9 +205,6 @@ const formatRating = (rating: number) =>
 						)}
 						<div class="featured-body">
 							<div class="featured-meta">
-								<span class="rating-pill">
-									{formatRating(featured.data.rating)} <span>/ 10</span>
-								</span>
 								<span><FormattedDate date={featured.data.pubDate} /></span>
 							</div>
 							<h3>{featured.data.title}</h3>
@@ -247,9 +241,6 @@ const formatRating = (rating: number) =>
 									)}
 									<div class="card-top">
 										<span class="card-artist">{post.data.artist}</span>
-										<span class="rating-pill">
-											{formatRating(post.data.rating)} <span>/ 10</span>
-										</span>
 									</div>
 									<h3>{post.data.album}</h3>
 									<p class="card-meta">
