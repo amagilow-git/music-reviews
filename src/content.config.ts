@@ -23,7 +23,7 @@ const blog = defineCollection({
 			format: z.string().optional(),
 			author: z.string().optional(),
 			section: z
-				.enum(['dating-the-record', 'revisit-or-missed-it', 'music-history'])
+				.enum(['dating-records', 'revisit-or-missed-it', 'music-history'])
 				.optional(),
 		}),
 });

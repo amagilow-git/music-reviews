@@ -9,7 +9,7 @@ label: 'Record Label'
 release_year: 1998
 format: 'CD'
 author: 'Andrew Magilow'
-section: 'dating-the-record'
+section: 'dating-records'
 ---
 
 <!-- Copy this file into src/content/blog/ and rename it (e.g., artist-album.md). -->
