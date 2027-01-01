@@ -1,0 +1,267 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const [featured, ...recent] = posts;
+
+const formatRating = (rating: number) =>
+	Number.isInteger(rating) ? `${rating}.0` : rating.toFixed(1);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			.hero {
+				margin-bottom: 2.5rem;
+				padding-bottom: 1.75rem;
+				border-bottom: 1px solid var(--border);
+			}
+			.hero h1 {
+				margin-bottom: 0.5rem;
+			}
+			.hero p {
+				max-width: 58ch;
+				margin: 0;
+				color: rgb(var(--gray));
+				font-size: 1.08rem;
+			}
+			.section-heading {
+				display: flex;
+				justify-content: space-between;
+				align-items: baseline;
+				margin-bottom: 1.15rem;
+			}
+			.section-heading h2 {
+				font-size: 1.25rem;
+				margin: 0;
+			}
+			.section-heading a {
+				font-size: 0.9rem;
+				text-decoration: none;
+				font-weight: 700;
+			}
+			.featured-card {
+				display: grid;
+				grid-template-columns: 280px 1fr;
+				gap: 2rem;
+				align-items: center;
+				padding: 1.75rem;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 14px;
+				box-shadow: var(--box-shadow);
+				text-decoration: none;
+				color: inherit;
+				transition: border-color 0.2s ease, transform 0.2s ease;
+			}
+			.featured-card:hover {
+				border-color: var(--accent);
+				transform: translateY(-2px);
+			}
+			.featured-card :global(img) {
+				display: block;
+				width: 100%;
+				height: auto;
+				aspect-ratio: 1 / 1;
+				object-fit: cover;
+				border-radius: 10px;
+				border: 1px solid var(--border);
+			}
+			.featured-meta {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.65rem;
+				margin-bottom: 0.75rem;
+				font-size: 0.85rem;
+				color: rgb(var(--gray));
+			}
+			.featured-body h3 {
+				font-size: clamp(1.5rem, 2.8vw, 2rem);
+				margin-bottom: 0.6rem;
+			}
+			.featured-body p {
+				color: rgb(var(--gray-dark));
+				margin-bottom: 1rem;
+			}
+			.spec-strip {
+				display: flex;
+				flex-wrap: wrap;
+				gap: 0.5rem 1rem;
+				font-size: 0.85rem;
+				color: rgb(var(--gray));
+				margin-bottom: 1.1rem;
+			}
+			.read-more {
+				font-weight: 700;
+				font-size: 0.94rem;
+				color: var(--accent);
+			}
+			.recent-section {
+				margin-top: 2.75rem;
+			}
+			.review-grid {
+				list-style: none;
+				margin: 0;
+				padding: 0;
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+				gap: 1.5rem;
+			}
+			.review-card a {
+				display: block;
+				padding: 1rem;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				text-decoration: none;
+				color: inherit;
+				height: 100%;
+				transition: border-color 0.15s ease, transform 0.15s ease;
+			}
+			.review-card a:hover {
+				border-color: var(--accent);
+				transform: translateY(-2px);
+			}
+			.review-card :global(img) {
+				width: 100%;
+				aspect-ratio: 1 / 1;
+				object-fit: cover;
+				margin-bottom: 0.75rem;
+				border: 1px solid var(--border);
+			}
+			.card-top {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 0.5rem;
+				margin-bottom: 0.35rem;
+			}
+			.card-artist {
+				font-size: 0.82rem;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: var(--accent);
+			}
+			.review-card h3 {
+				font-size: 1.1rem;
+				margin-bottom: 0.3rem;
+			}
+			.card-meta {
+				margin: 0;
+				font-size: 0.84rem;
+				color: rgb(var(--gray));
+			}
+			.empty-state {
+				padding: 2rem;
+				background: var(--surface);
+				border: 1px dashed var(--border-strong);
+				border-radius: 12px;
+				color: rgb(var(--gray));
+			}
+			@media (max-width: 720px) {
+				.featured-card {
+					grid-template-columns: 1fr;
+					gap: 1.25rem;
+					padding: 1.25rem;
+				}
+				.featured-card :global(img) {
+					max-width: 280px;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section class="hero">
+				<p class="eyebrow">Independent Music Criticism</p>
+				<h1>{SITE_TITLE}</h1>
+				<p>{SITE_DESCRIPTION}</p>
+			</section>
+
+			{featured ? (
+				<section aria-labelledby="latest-review-heading">
+					<div class="section-heading">
+						<h2 id="latest-review-heading">Latest Review</h2>
+						<a href="/blog">All reviews &rarr;</a>
+					</div>
+					<a href={`/blog/${featured.id}/`} class="featured-card">
+						{featured.data.heroImage && (
+							<Image
+								src={featured.data.heroImage}
+								alt={`${featured.data.artist} — ${featured.data.album} cover art`}
+								width={560}
+								height={560}
+							/>
+						)}
+						<div class="featured-body">
+							<div class="featured-meta">
+								<span class="rating-pill">
+									{formatRating(featured.data.rating)} <span>/ 10</span>
+								</span>
+								<span><FormattedDate date={featured.data.pubDate} /></span>
+							</div>
+							<h3>{featured.data.title}</h3>
+							<p>{featured.data.description}</p>
+							<div class="spec-strip">
+								<span><strong>Label:</strong> {featured.data.label}</span>
+								<span><strong>Year:</strong> {featured.data.release_year}</span>
+								<span><strong>Format:</strong> {featured.data.format}</span>
+							</div>
+							<span class="read-more">Read full review &rarr;</span>
+						</div>
+					</a>
+				</section>
+			) : (
+				<p class="empty-state">No reviews published yet. Add Markdown files under <code>src/content/blog/</code> to get started.</p>
+			)}
+
+			{recent.length > 0 && (
+				<section class="recent-section" aria-labelledby="recent-reviews-heading">
+					<div class="section-heading">
+						<h2 id="recent-reviews-heading">More Reviews</h2>
+					</div>
+					<ul class="review-grid">
+						{recent.map((post) => (
+							<li class="review-card">
+								<a href={`/blog/${post.id}/`}>
+									{post.data.heroImage && (
+										<Image
+											src={post.data.heroImage}
+											alt={`${post.data.artist} — ${post.data.album} cover art`}
+											width={400}
+											height={400}
+										/>
+									)}
+									<div class="card-top">
+										<span class="card-artist">{post.data.artist}</span>
+										<span class="rating-pill">
+											{formatRating(post.data.rating)} <span>/ 10</span>
+										</span>
+									</div>
+									<h3>{post.data.album}</h3>
+									<p class="card-meta">
+										{post.data.label} &middot; {post.data.release_year} &middot; {post.data.format}
+									</p>
+								</a>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+		</main>
+		<Footer />
+	</body>
+</html>

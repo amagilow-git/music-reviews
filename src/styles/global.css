@@ -1,0 +1,186 @@
+:root {
+	--accent: #b45309;
+	--accent-dark: #92400e;
+	--accent-soft: #fef3c7;
+	--bg: #faf8f5;
+	--surface: #ffffff;
+	--border: #e5e0d6;
+	--border-strong: #cfc7b8;
+	--black: 23, 22, 20;
+	--gray: 98, 95, 89;
+	--gray-light: 235, 231, 223;
+	--gray-dark: 42, 40, 36;
+	--box-shadow: 0 2px 10px rgba(23, 22, 20, 0.06), 0 10px 28px rgba(23, 22, 20, 0.05);
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	font-family: var(--font-atkinson);
+	margin: 0;
+	padding: 0;
+	text-align: left;
+	background-color: var(--bg);
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+	color: rgb(var(--gray-dark));
+	font-size: 18px;
+	line-height: 1.72;
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+main {
+	width: 960px;
+	max-width: calc(100% - 2rem);
+	margin: 0 auto;
+	padding: 2.5rem 0 3.5rem;
+	flex: 1 0 auto;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin: 0 0 0.5rem 0;
+	color: rgb(var(--black));
+	line-height: 1.2;
+	letter-spacing: -0.015em;
+}
+
+h1 {
+	font-size: clamp(2rem, 4vw, 2.75rem);
+}
+
+h2 {
+	font-size: clamp(1.5rem, 3vw, 2rem);
+}
+
+h3 {
+	font-size: 1.35rem;
+}
+
+strong,
+b {
+	font-weight: 700;
+}
+
+a {
+	color: var(--accent);
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+}
+
+a:hover {
+	color: var(--accent-dark);
+}
+
+p {
+	margin: 0 0 1.15em;
+}
+
+.prose p {
+	margin-bottom: 1.45em;
+}
+
+.prose h2 {
+	margin-top: 2rem;
+	margin-bottom: 0.75rem;
+	font-size: 1.4rem;
+}
+
+img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 8px;
+}
+
+code {
+	padding: 2px 5px;
+	background-color: rgb(var(--gray-light));
+	border-radius: 3px;
+	font-size: 0.9em;
+}
+
+pre {
+	padding: 1.25em;
+	border-radius: 8px;
+}
+
+pre > code {
+	all: unset;
+}
+
+blockquote {
+	border-left: 3px solid var(--accent);
+	padding: 0.25rem 0 0.25rem 1.25rem;
+	margin: 1.5rem 0;
+	color: rgb(var(--black));
+	font-size: 1.15em;
+	font-style: italic;
+}
+
+hr {
+	border: none;
+	border-top: 1px solid var(--border);
+	margin: 2rem 0;
+}
+
+.eyebrow {
+	font-size: 0.75rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.1em;
+	color: var(--accent);
+	margin: 0 0 0.5rem;
+}
+
+.rating-pill {
+	display: inline-flex;
+	align-items: baseline;
+	gap: 0.15rem;
+	padding: 0.2rem 0.6rem;
+	border-radius: 999px;
+	background-color: rgb(var(--black));
+	color: #faf8f5;
+	font-weight: 700;
+	font-size: 0.9rem;
+	font-variant-numeric: tabular-nums;
+	line-height: 1.2;
+}
+
+.rating-pill span {
+	font-size: 0.72rem;
+	font-weight: 400;
+	opacity: 0.75;
+}
+
+@media (max-width: 720px) {
+	body {
+		font-size: 17px;
+	}
+	main {
+		padding: 1.75rem 0 2.5rem;
+	}
+}
+
+.sr-only {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	position: absolute !important;
+	height: 1px;
+	width: 1px;
+	overflow: hidden;
+	clip: rect(1px 1px 1px 1px);
+	clip: rect(1px, 1px, 1px, 1px);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

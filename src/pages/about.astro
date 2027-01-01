@@ -1,0 +1,63 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`About | ${SITE_TITLE}`}
+			description={`About ${SITE_TITLE} — independent record reviews, pressing notes, and listening philosophy.`}
+		/>
+		<style>
+			.about-card {
+				max-width: 720px;
+				margin: 0 auto;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 14px;
+				padding: 2.25rem;
+				box-shadow: var(--box-shadow);
+			}
+			.about-card h1 {
+				margin-bottom: 1rem;
+			}
+			@media (max-width: 720px) {
+				.about-card {
+					padding: 1.5rem;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<article class="about-card prose">
+				<p class="eyebrow">About</p>
+				<h1>About {SITE_TITLE}</h1>
+				<p>
+					{SITE_TITLE} is a static music review blog focused on thoughtful, unhurried writing about
+					records worth sitting with from side A to side B. Every review pairs listening notes with
+					essential release metadata—artist, album, label, release year, format, and a 10-point
+					rating.
+				</p>
+				<p>
+					Coverage spans contemporary jazz, independent rock, ambient electronics, soul, and
+					thoughtful archival reissues. Reviews note the exact format audited—whether a 180-gram LP
+					pressing, CD, cassette, or lossless digital master—because how a record is packaged and
+					cut shapes how it sounds.
+				</p>
+				<h2>Scoring Scale</h2>
+				<p>
+					Ratings run from <strong>0.0</strong> to <strong>10.0</strong> in decimal increments.
+					Anything above <strong>8.0</strong> is a record worth tracking down on physical media; a
+					<strong>9.0+</strong> marks an enduring favorite.
+				</p>
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>

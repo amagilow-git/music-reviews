@@ -1,0 +1,143 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import FormattedDate from '../../components/FormattedDate.astro';
+import Header from '../../components/Header.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+
+const formatRating = (rating: number) =>
+	Number.isInteger(rating) ? `${rating}.0` : rating.toFixed(1);
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={`Reviews | ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+		<style>
+			.page-header {
+				margin-bottom: 2rem;
+				padding-bottom: 1.25rem;
+				border-bottom: 1px solid var(--border);
+			}
+			.page-header p {
+				margin: 0;
+				color: rgb(var(--gray));
+			}
+			.reviews-grid {
+				display: grid;
+				grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+				gap: 1.5rem;
+				list-style: none;
+				margin: 0;
+				padding: 0;
+			}
+			.review-card a {
+				display: flex;
+				flex-direction: column;
+				height: 100%;
+				padding: 1.15rem;
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 12px;
+				text-decoration: none;
+				color: inherit;
+				box-shadow: 0 2px 8px rgba(23, 22, 20, 0.04);
+				transition: border-color 0.2s ease, transform 0.2s ease;
+			}
+			.review-card a:hover {
+				border-color: var(--accent);
+				transform: translateY(-2px);
+			}
+			.review-card :global(img) {
+				width: 100%;
+				height: auto;
+				aspect-ratio: 1 / 1;
+				object-fit: cover;
+				border-radius: 8px;
+				border: 1px solid var(--border);
+				margin-bottom: 0.9rem;
+			}
+			.card-top {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				gap: 0.5rem;
+				margin-bottom: 0.4rem;
+			}
+			.artist {
+				font-size: 0.8rem;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				color: var(--accent);
+			}
+			.review-card h2 {
+				font-size: 1.25rem;
+				margin: 0 0 0.45rem;
+			}
+			.excerpt {
+				font-size: 0.92rem;
+				color: rgb(var(--gray-dark));
+				margin: 0 0 1rem;
+				line-height: 1.5;
+				flex: 1;
+			}
+			.meta-line {
+				font-size: 0.82rem;
+				color: rgb(var(--gray));
+				padding-top: 0.7rem;
+				border-top: 1px solid var(--border);
+				display: flex;
+				flex-direction: column;
+				gap: 0.2rem;
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<div class="page-header">
+				<p class="eyebrow">Archive</p>
+				<h1>Record Reviews</h1>
+				<p>Full-length album notes, pressing details, and ratings.</p>
+			</div>
+			<section aria-label="Published record reviews">
+				<ul class="reviews-grid">
+					{posts.map((post) => (
+						<li class="review-card">
+							<a href={`/blog/${post.id}/`}>
+								{post.data.heroImage && (
+									<Image
+										width={480}
+										height={480}
+										src={post.data.heroImage}
+										alt={`${post.data.artist} — ${post.data.album} cover art`}
+									/>
+								)}
+								<div class="card-top">
+									<span class="artist">{post.data.artist}</span>
+									<span class="rating-pill">
+										{formatRating(post.data.rating)} <span>/ 10</span>
+									</span>
+								</div>
+								<h2>{post.data.album}</h2>
+								<p class="excerpt">{post.data.description}</p>
+								<div class="meta-line">
+									<span>{post.data.label} &middot; {post.data.release_year}</span>
+									<span>{post.data.format} &middot; <FormattedDate date={post.data.pubDate} /></span>
+								</div>
+							</a>
+						</li>
+					))}
+				</ul>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>

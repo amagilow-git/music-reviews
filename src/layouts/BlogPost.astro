@@ -1,0 +1,283 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import AdBanner from '../components/AdBanner.astro';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+
+type Props = CollectionEntry<'blog'>['data'];
+
+const {
+	title,
+	description,
+	pubDate,
+	updatedDate,
+	heroImage,
+	artist,
+	album,
+	label,
+	release_year,
+	format,
+	rating,
+} = Astro.props;
+
+const formattedRating = Number.isInteger(rating) ? `${rating}.0` : rating.toFixed(1);
+const ratingPercent = Math.max(0, Math.min(100, (rating / 10) * 100));
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead
+			title={`${title} | ${SITE_TITLE}`}
+			description={description}
+			image={heroImage}
+		/>
+		<style>
+			main {
+				width: 860px;
+			}
+			.review-article {
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: 14px;
+				padding: 2.25rem;
+				box-shadow: var(--box-shadow);
+			}
+			.review-header {
+				display: grid;
+				grid-template-columns: 240px 1fr;
+				gap: 2rem;
+				align-items: start;
+				padding-bottom: 1.75rem;
+				border-bottom: 1px solid var(--border);
+			}
+			.cover-wrap {
+				margin: 0;
+			}
+			.cover-wrap :global(img) {
+				display: block;
+				width: 100%;
+				height: auto;
+				aspect-ratio: 1 / 1;
+				object-fit: cover;
+				border-radius: 10px;
+				border: 1px solid var(--border);
+				box-shadow: 0 8px 24px rgba(23, 22, 20, 0.14);
+			}
+			.header-details {
+				display: flex;
+				flex-direction: column;
+				gap: 1rem;
+				min-width: 0;
+			}
+			.meta-date {
+				display: flex;
+				flex-wrap: wrap;
+				align-items: center;
+				gap: 0.6rem;
+				font-size: 0.85rem;
+				color: rgb(var(--gray));
+			}
+			.meta-date .updated {
+				font-style: italic;
+			}
+			h1 {
+				margin: 0;
+				font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+				line-height: 1.15;
+			}
+			.deck {
+				margin: 0;
+				color: rgb(var(--gray));
+				font-size: 1rem;
+				line-height: 1.55;
+			}
+			.metadata-grid {
+				display: grid;
+				grid-template-columns: repeat(2, minmax(0, 1fr));
+				gap: 0.85rem 1.25rem;
+				margin: 0.25rem 0 0;
+				padding: 1rem 1.15rem;
+				background: var(--bg);
+				border: 1px solid var(--border);
+				border-radius: 10px;
+			}
+			.meta-item {
+				display: flex;
+				flex-direction: column;
+				gap: 0.15rem;
+				min-width: 0;
+			}
+			.meta-item dt {
+				font-size: 0.68rem;
+				font-weight: 700;
+				text-transform: uppercase;
+				letter-spacing: 0.1em;
+				color: rgb(var(--gray));
+			}
+			.meta-item dd {
+				margin: 0;
+				font-size: 0.96rem;
+				font-weight: 700;
+				color: rgb(var(--black));
+				line-height: 1.3;
+				font-variant-numeric: tabular-nums;
+			}
+			.rating-item {
+				grid-column: 1 / -1;
+				padding-top: 0.7rem;
+				border-top: 1px solid var(--border);
+			}
+			.rating-row {
+				display: flex;
+				align-items: center;
+				gap: 0.9rem;
+				margin-top: 0.15rem;
+			}
+			.rating-score {
+				font-size: 1.35rem;
+				font-weight: 700;
+				color: rgb(var(--black));
+				font-variant-numeric: tabular-nums;
+				line-height: 1;
+				white-space: nowrap;
+			}
+			.rating-score span {
+				font-size: 0.85rem;
+				font-weight: 400;
+				color: rgb(var(--gray));
+			}
+			.rating-bar {
+				flex: 1;
+				height: 8px;
+				background: var(--border);
+				border-radius: 999px;
+				overflow: hidden;
+			}
+			.rating-fill {
+				height: 100%;
+				background: var(--accent);
+				border-radius: 999px;
+			}
+			.prose {
+				max-width: 68ch;
+				margin: 0 auto;
+				color: rgb(var(--gray-dark));
+			}
+			.review-footer {
+				margin-top: 2rem;
+				padding-top: 1.25rem;
+				border-top: 1px solid var(--border);
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+				font-size: 0.92rem;
+			}
+			.back-link {
+				text-decoration: none;
+				font-weight: 700;
+			}
+			@media (max-width: 720px) {
+				.review-article {
+					padding: 1.35rem;
+				}
+				.review-header {
+					grid-template-columns: 1fr;
+					gap: 1.25rem;
+				}
+				.cover-wrap {
+					max-width: 280px;
+				}
+				.metadata-grid {
+					grid-template-columns: 1fr;
+				}
+			}
+		</style>
+	</head>
+
+	<body>
+		<Header />
+		<main>
+			<article class="review-article">
+				<div class="review-header">
+					{heroImage && (
+						<figure class="cover-wrap">
+							<Image
+								src={heroImage}
+								alt={`${artist} — ${album} cover art`}
+								width={480}
+								height={480}
+							/>
+						</figure>
+					)}
+					<div class="header-details">
+						<div class="meta-date">
+							<span class="eyebrow" style="margin: 0;">Record Review</span>
+							<span>&middot;</span>
+							<FormattedDate date={pubDate} />
+							{updatedDate && (
+								<span class="updated">
+									(Updated <FormattedDate date={updatedDate} />)
+								</span>
+							)}
+						</div>
+						<h1>{title}</h1>
+						<p class="deck">{description}</p>
+
+						<dl class="metadata-grid" aria-label="Album review details">
+							<div class="meta-item">
+								<dt>Artist</dt>
+								<dd>{artist}</dd>
+							</div>
+							<div class="meta-item">
+								<dt>Album</dt>
+								<dd>{album}</dd>
+							</div>
+							<div class="meta-item">
+								<dt>Label</dt>
+								<dd>{label}</dd>
+							</div>
+							<div class="meta-item">
+								<dt>Release Year</dt>
+								<dd>{release_year}</dd>
+							</div>
+							<div class="meta-item">
+								<dt>Format</dt>
+								<dd>{format}</dd>
+							</div>
+							<div class="meta-item rating-item">
+								<dt>Rating</dt>
+								<dd class="rating-row">
+									<span class="rating-score">
+										{formattedRating} <span>/ 10</span>
+									</span>
+									<div class="rating-bar" aria-hidden="true">
+										<div class="rating-fill" style={`width: ${ratingPercent}%`} />
+									</div>
+								</dd>
+							</div>
+						</dl>
+					</div>
+				</div>
+
+				<AdBanner position="top" />
+
+				<div class="prose">
+					<slot />
+				</div>
+
+				<AdBanner position="bottom" />
+
+				<div class="review-footer">
+					<a href="/blog" class="back-link">&larr; Back to all reviews</a>
+					<span style="color: rgb(var(--gray)); font-size: 0.85rem;">{label} &middot; {release_year}</span>
+				</div>
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>

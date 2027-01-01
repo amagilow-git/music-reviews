@@ -1,0 +1,71 @@
+---
+interface Props {
+	position: 'top' | 'bottom';
+	slotId?: string;
+}
+
+const { position, slotId = position === 'top' ? 'REVIEW_TOP_BANNER' : 'REVIEW_BOTTOM_BANNER' } =
+	Astro.props;
+const label = position === 'top' ? 'Top Review Banner' : 'Bottom Review Banner';
+---
+
+<!--
+	Google AdSense Display Ad Slot ({label})
+	To activate ads, replace the inner .ad-banner-placeholder markup with your AdSense snippet:
+
+	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX"
+	     crossorigin="anonymous"></script>
+	<ins class="adsbygoogle"
+	     style="display:block"
+	     data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
+	     data-ad-slot="XXXXXXXXXX"
+	     data-ad-format="auto"
+	     data-full-width-responsive="true"></ins>
+	<script>
+	     (adsbygoogle = window.adsbygoogle || []).push({});
+	</script>
+-->
+<div
+	class="ad-banner"
+	role="complementary"
+	aria-label="Advertisement"
+	data-ad-position={position}
+	data-ad-slot={slotId}
+>
+	<div class="ad-banner-placeholder">
+		<span class="ad-label">Advertisement</span>
+		<span class="ad-dimensions">{label} &middot; 728&times;90 / Responsive AdSense Slot</span>
+	</div>
+</div>
+
+<style>
+	.ad-banner {
+		margin: 2rem 0;
+		width: 100%;
+	}
+	.ad-banner-placeholder {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 0.2rem;
+		min-height: 90px;
+		padding: 0.85rem 1.25rem;
+		background-color: #f3efe8;
+		border: 1.5px dashed var(--border-strong);
+		border-radius: 8px;
+		text-align: center;
+		color: rgb(var(--gray));
+	}
+	.ad-label {
+		font-size: 0.68rem;
+		font-weight: 700;
+		text-transform: uppercase;
+		letter-spacing: 0.14em;
+		color: rgb(var(--gray));
+	}
+	.ad-dimensions {
+		font-size: 0.82rem;
+		opacity: 0.85;
+	}
+</style>
